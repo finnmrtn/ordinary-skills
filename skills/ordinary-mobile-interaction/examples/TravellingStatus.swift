@@ -56,19 +56,7 @@ struct TravellingStatusDemo: View {
 
             HStack {
                 tab("house", label: "Home")
-                tab("clock", label: "Activity")
-                    .overlay(alignment: .topTrailing) {
-                        if phase == .done {
-                            // Same element, new place: it lands where the result is.
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 9, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 18, height: 18)
-                                .background { Circle().fill(.black).matchedGeometryEffect(id: "status", in: space) }
-                                .offset(x: -22, y: 2)
-                                .accessibilityLabel("One new item")
-                        }
-                    }
+                tab("clock", label: "Activity", badge: phase == .done)
                 tab("person", label: "You")
             }
             .padding(.top, 10)
@@ -79,9 +67,22 @@ struct TravellingStatusDemo: View {
         .background(Color(white: 0.97))
     }
 
-    private func tab(_ symbol: String, label: String) -> some View {
+    private func tab(_ symbol: String, label: String, badge: Bool = false) -> some View {
         VStack(spacing: 4) {
             Image(systemName: symbol).font(.system(size: 21))
+                .overlay(alignment: .topTrailing) {
+                    if badge {
+                        // Same element, new place: it lands on the icon where the result is.
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 16, height: 16)
+                            .background { Circle().fill(.black).matchedGeometryEffect(id: "status", in: space) }
+                            .overlay { Circle().stroke(.white, lineWidth: 2) }
+                            .offset(x: 8, y: -5)
+                            .accessibilityLabel("One new item")
+                    }
+                }
             Text(label).font(.system(size: 11, weight: .medium))
         }
         .frame(maxWidth: .infinity)

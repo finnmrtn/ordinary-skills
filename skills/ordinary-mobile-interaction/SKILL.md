@@ -25,7 +25,7 @@ Before choosing anything, say in one line each: what persists, what the anchor i
 | Data | a chart changes range or is scrubbed | `examples/ChartScrub.swift` |
 | Character | one special moment on a finished screen; a gradient backing; ambient colour; an idle loop | `examples/GradientBacking.swift`, section 10 of the reference |
 
-If it matches none of these but something does persist, derive it with the nine questions in section 6 of the principles file and say that you did. If the before and after share nothing, it is not a morph at all. Say so and use the plain screen change: outgoing scales to 0.95 and fades, incoming rises from 0.95. A forced morph between unrelated things is worse than that.
+If it matches none of these but something does persist, derive it with the ten questions in section 6 of the principles file and say that you did. If the before and after share nothing, it is not a morph at all. Say so and use the plain screen change: outgoing scales to 0.95 and fades, incoming rises from 0.95. A forced morph between unrelated things is worse than that.
 
 Then read the matching section of `references/patterns.md`, plus its sections 2 and 3 (values and construction rules).
 

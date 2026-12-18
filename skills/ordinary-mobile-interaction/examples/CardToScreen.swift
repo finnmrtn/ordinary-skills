@@ -19,14 +19,17 @@ struct CardToScreenDemo: View {
             // Preview the outcome during the gesture: the card shrinks toward its slot.
             let pull = reduceMotion ? 0 : min(drag / screen.height, 0.18)
             let width = expanded ? screen.width : slot.width
+            // Linked values: the feed's blur and dim are derived from the same drag,
+            // so they are always exactly as far along as the card is.
+            let held = 1 - pull / 0.18
 
             ZStack(alignment: .topLeading) {
                 Color(white: 0.95)
                 // The background acknowledges the foreground, in the same transaction.
                 feed(top: geo.safeAreaInsets.top)
-                    .blur(radius: expanded ? 7 : 0)
+                    .blur(radius: expanded ? 7 * held : 0)
                     .accessibilityHidden(expanded)
-                Color.black.opacity(expanded ? 0.16 : 0).allowsHitTesting(false)
+                Color.black.opacity(expanded ? 0.16 * held : 0).allowsHitTesting(false)
 
                 card(width: width)
                     .frame(width: width, height: expanded ? screen.height : slot.height, alignment: .top)
@@ -45,7 +48,7 @@ struct CardToScreenDemo: View {
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .offset(y: expanded ? 140 : 0)
 
-                Button(action: close) {
+                Button { close(thrown: false) } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(.black.opacity(0.65))
@@ -76,7 +79,7 @@ struct CardToScreenDemo: View {
             .onEnded { value in
                 // Distance or velocity commits; a short fast flick counts.
                 if drag > 95 || (drag > 45 && value.predictedEndTranslation.height > 210) {
-                    close()
+                    close(thrown: true)
                 } else {
                     withAnimation(Motion.resolve(.spring(response: 0.46, dampingFraction: 0.78), reduceMotion: reduceMotion)) { drag = 0 }
                 }
@@ -88,10 +91,12 @@ struct CardToScreenDemo: View {
         withAnimation(Motion.resolve(Motion.sheetGrow, reduceMotion: reduceMotion)) { expanded = true }
     }
 
-    private func close() {
+    private func close(thrown: Bool) {
         Haptic.step()
-        // The same spring both ways, back to wherever the slot is now.
-        withAnimation(Motion.resolve(Motion.sheetGrow, reduceMotion: reduceMotion)) {
+        // Back to wherever the slot is now. A drag applied force, so it may land
+        // with a little bounce. A button press applied none, so it settles flat.
+        let spring = thrown ? Motion.sheetGrow : Animation.spring(response: 0.5, dampingFraction: 0.92)
+        withAnimation(Motion.resolve(spring, reduceMotion: reduceMotion)) {
             expanded = false
             drag = 0
         }

@@ -7,12 +7,16 @@ struct CollectionsDemo: View {
         let id: Int
         let group: String
         let tint: Color
+        let title: String
     }
 
     private let cards: [Card] = [
-        .init(id: 0, group: "Personal", tint: .purple), .init(id: 1, group: "Work", tint: .orange),
-        .init(id: 2, group: "Personal", tint: .blue), .init(id: 3, group: "Work", tint: .green),
-        .init(id: 4, group: "Personal", tint: .pink), .init(id: 5, group: "Work", tint: .teal),
+        .init(id: 0, group: "Home", tint: Color(red: 0.36, green: 0.30, blue: 0.80), title: "Recipes"),
+        .init(id: 1, group: "Studio", tint: Color(red: 0.82, green: 0.42, blue: 0.12), title: "Briefs"),
+        .init(id: 2, group: "Home", tint: Color(red: 0.12, green: 0.42, blue: 0.80), title: "Trips"),
+        .init(id: 3, group: "Studio", tint: Color(red: 0.12, green: 0.52, blue: 0.36), title: "Invoices"),
+        .init(id: 4, group: "Home", tint: Color(red: 0.76, green: 0.22, blue: 0.44), title: "Garden"),
+        .init(id: 5, group: "Studio", tint: Color(red: 0.10, green: 0.48, blue: 0.54), title: "Sketches"),
     ]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -24,17 +28,30 @@ struct CollectionsDemo: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button(grouped ? "Hide Groups" : "Show Groups") {
-                    Haptic.step()
-                    withAnimation(Motion.resolve(Motion.shared, reduceMotion: reduceMotion)) { grouped.toggle() }
+                HStack {
+                    Text("Notebooks").font(.system(size: 28, weight: .bold))
+                    Spacer()
+                    Button {
+                        Haptic.step()
+                        withAnimation(Motion.resolve(Motion.shared, reduceMotion: reduceMotion)) { grouped.toggle() }
+                    } label: {
+                        // The label keeps its words; only the icon state changes.
+                        Label("Group", systemImage: grouped ? "checkmark" : "square.grid.2x2")
+                            .font(.system(size: 15, weight: .semibold))
+                            .contentTransition(.symbolEffect(.replace))
+                            .padding(.horizontal, 14)
+                            .frame(height: 44)
+                            .background(Color(white: 0.95), in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityAddTraits(grouped ? .isSelected : [])
                 }
-                .buttonStyle(PressStyle())
 
                 if grouped {
-                    ForEach(["Personal", "Work"], id: \.self) { name in
+                    ForEach(["Home", "Studio"], id: \.self) { name in
                         Text(name)
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.black.opacity(0.6))
                             .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : -6)))
                         grid(cards.filter { $0.group == name })
                     }
@@ -44,6 +61,7 @@ struct CollectionsDemo: View {
             }
             .padding(20)
         }
+        .foregroundStyle(.black)
         .background(.white)
     }
 
@@ -53,10 +71,17 @@ struct CollectionsDemo: View {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(card.tint)
                     .frame(height: 96)
+                    .overlay(alignment: .bottomLeading) {
+                        Text(card.title)
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(14)
+                    }
                     .matchedGeometryEffect(id: card.id, in: namespace)
-                    // 40ms per item. Keep the whole spread under about 300ms.
+                    // Shrinking gaps, whole spread under 280ms. Delays are dropped
+                    // under Reduce Motion, so the group moves together.
                     .animation(
-                        Motion.resolve(Motion.shared.delay(Double(card.id) * Motion.staggerStep), reduceMotion: reduceMotion),
+                        Motion.resolve(Motion.shared.delay(Motion.stagger(card.id)), reduceMotion: reduceMotion),
                         value: grouped
                     )
             }

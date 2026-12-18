@@ -61,6 +61,10 @@ struct PillExpandDemo: View {
         let item = items[index]
         let expanded = selected == index
         let dimmed = selected != nil && !expanded
+        // Siblings give way. The two nearest stay as a way back; further ones leave,
+        // so nothing is pushed off the edge of a narrow phone.
+        let distance = selected.map { abs($0 - index) } ?? 0
+        let gone = distance > 2
         let width: CGFloat = expanded ? 134 : dimmed ? 36 : 54
         let height: CGFloat = expanded ? 256 : dimmed ? 62 : 90
 
@@ -69,12 +73,12 @@ struct PillExpandDemo: View {
         return RoundedRectangle(cornerRadius: expanded ? 44 : 27, style: .continuous)
             .fill(item.color)
             .saturation(dimmed ? 0.2 : 1)
-            .opacity(dimmed ? 0.35 : 1)
+            .opacity(gone ? 0 : dimmed ? 0.35 : 1)
             .frame(width: width, height: height)
             .overlay {
             Image(systemName: item.symbol)
                 .font(.system(size: dimmed ? 13 : 20, weight: .semibold))
-                .foregroundStyle(.white.opacity(dimmed ? 0.4 : 1))
+                .foregroundStyle(.white.opacity(gone ? 0 : dimmed ? 0.4 : 1))
                 .offset(y: expanded ? -84 : 0)
             }
             .overlay {
@@ -105,6 +109,8 @@ struct PillExpandDemo: View {
             .accessibilityHidden(!expanded)
         }
         .contentShape(Rectangle())
+        .allowsHitTesting(!gone)
+        .accessibilityHidden(gone)
         .onTapGesture { if !expanded { choose(index) } }
         .accessibilityElement(children: expanded ? .contain : .ignore)
         .accessibilityLabel(item.name)

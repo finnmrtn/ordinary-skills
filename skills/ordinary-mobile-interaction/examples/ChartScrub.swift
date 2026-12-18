@@ -8,6 +8,9 @@ struct ChartScrubDemo: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var index: Int?
 
+    /// Pass a step to open in the scrubbing state, for previews and checks.
+    init(scrubbingAt step: Int? = nil) { _index = State(initialValue: step) }
+
     private let values: [Double] = (0..<48).map { step in
         let x = Double(step)
         return 62 + 14 * sin(x / 6) + 7 * sin(x / 2.3 + 1) + x * 0.25
@@ -120,4 +123,5 @@ struct ChartScrubDemo: View {
     }
 }
 
-#Preview { ChartScrubDemo() }
+#Preview("Rest") { ChartScrubDemo() }
+#Preview("Scrubbing") { ChartScrubDemo(scrubbingAt: 21) }

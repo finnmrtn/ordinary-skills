@@ -29,6 +29,13 @@ enum Motion {
     static let pushScale = 0.95
     static let dimOpacity = 0.3
 
+    /// Delay for item `index` in a group that arrives or regroups once. The gaps
+    /// shrink (70, 52, 39, 30ms...) and the whole group stays under 280ms, so a
+    /// long list never makes its last item wait, and it does not tick like a metronome.
+    static func stagger(_ index: Int) -> Double {
+        0.28 * (1 - pow(0.75, Double(max(index, 0))))
+    }
+
     static func resolve(_ animation: Animation, reduceMotion: Bool) -> Animation {
         reduceMotion ? reduced : animation
     }

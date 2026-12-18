@@ -1,77 +1,123 @@
 import SwiftUI
 
-/// Text and numbers: a count that rolls inside a stable label, an amount whose
-/// digits and separators slide to new places, and an error that slides in.
+/// Text and numbers: an amount whose digits and separators slide to new places,
+/// an error that slides in without moving anything else, and a button label
+/// where only the number changes.
 struct TextAndNumbersDemo: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var count = 0
     @State private var amount = 0
-    private let limit = 50_000
+    @State private var people = 2
+    private let limit = 5_000
 
-    private var formatted: String {
-        amount.formatted(.number.grouping(.automatic))
-    }
+    private var over: Bool { amount > limit }
 
     var body: some View {
-        VStack(spacing: 28) {
+        VStack(spacing: 0) {
+            Text("Dinner budget")
+                .font(.system(size: 17))
+                .foregroundStyle(.black.opacity(0.6))
+                .padding(.top, 24)
+
             // Fixed height and a scale factor: the amount shrinks to fit and the
             // layout around it never jumps.
-            Text(formatted)
+            Text(amount.formatted(.currency(code: "EUR").precision(.fractionLength(0))))
                 .font(.system(size: 64, weight: .semibold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .contentTransition(.numericText(value: Double(amount)))
+                .foregroundStyle(over ? Color(red: 0.75, green: 0.15, blue: 0.12) : .black)
                 .frame(height: 80)
                 .padding(.horizontal, 24)
 
+            // The slot is always there, so the message arriving moves nothing.
             ZStack {
-                if amount > limit {
-                    Text("That is more than the balance")
+                if over {
+                    Text("The most you can set is \(limit.formatted(.currency(code: "EUR").precision(.fractionLength(0))))")
                         .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Color(red: 0.75, green: 0.15, blue: 0.12))
                         .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : 8)))
                 }
             }
-            .frame(height: 20)
+            .frame(height: 22)
 
-            HStack(spacing: 12) {
-                Button("Type 7") { type(7) }
-                Button("Delete") { delete() }
+            HStack(spacing: 16) {
+                Text("Split between").font(.system(size: 17))
+                Spacer()
+                stepButton("minus", label: "Fewer people") { change(-1) }.disabled(people <= 1)
+                Text("\(people)")
+                    .font(.system(size: 17, weight: .semibold))
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(people)))
+                    .frame(minWidth: 24)
+                stepButton("plus", label: "More people") { change(1) }.disabled(people >= 12)
             }
-            .buttonStyle(PressStyle())
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
 
-            Divider().padding(.horizontal, 40)
+            Spacer(minLength: 16)
+
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                ForEach(1...9, id: \.self) { digit in key("\(digit)") { type(digit) } }
+                Color.clear.frame(height: 56)
+                key("0") { type(0) }
+                key(symbol: "delete.left", label: "Delete") { delete() }
+            }
+            .padding(.horizontal, 24)
 
             // Only the number moves. The words on either side stay still.
-            Button { add() } label: {
+            Button { Haptic.success() } label: {
                 HStack(spacing: 6) {
-                    Text("Add")
-                    if count > 0 {
-                        Text("\(count)")
-                            .monospacedDigit()
-                            .contentTransition(.numericText(value: Double(count)))
-                            .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : 10)))
-                    }
-                    Text(count == 1 ? "Wallet" : count == 0 ? "Wallet" : "Wallets")
+                    Text("Split between")
+                    Text("\(people)")
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(people)))
                 }
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(.white)
-                .padding(.horizontal, 28)
-                .frame(height: 50)
-                .background(Color.blue, in: Capsule())
+                .frame(maxWidth: .infinity)
+                .frame(height: 52)
+                .background(.black.opacity(amount == 0 || over ? 0.3 : 1), in: Capsule())
             }
             .buttonStyle(PressStyle())
+            .disabled(amount == 0 || over)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
         }
         .foregroundStyle(.black)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.white)
     }
 
-    // No stagger on anything typed: it is used constantly and must keep up.
+    private func key(_ title: String? = nil, symbol: String? = nil, label: String? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Group {
+                if let symbol { Image(systemName: symbol) } else { Text(title ?? "") }
+            }
+            .font(.system(size: 24, weight: .medium))
+            .frame(maxWidth: .infinity)
+            .frame(height: 56)
+            .background(Color(white: 0.95), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(label ?? title ?? "")
+    }
+
+    private func stepButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .bold))
+                .frame(width: 44, height: 44)
+                .background(Color(white: 0.95), in: Circle())
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(label)
+    }
+
+    // No stagger and a short spring on anything typed: it is used constantly
+    // and must keep up with fast fingers.
     private func type(_ digit: Int) {
+        guard amount < 1_000_000 else { return }
         Haptic.select()
-        guard amount < 100_000_000 else { return }
         withAnimation(Motion.resolve(Motion.digit, reduceMotion: reduceMotion)) { amount = amount * 10 + digit }
     }
 
@@ -80,9 +126,9 @@ struct TextAndNumbersDemo: View {
         withAnimation(Motion.resolve(Motion.digit, reduceMotion: reduceMotion)) { amount /= 10 }
     }
 
-    private func add() {
+    private func change(_ step: Int) {
         Haptic.select()
-        withAnimation(Motion.resolve(Motion.select, reduceMotion: reduceMotion)) { count += 1 }
+        withAnimation(Motion.resolve(Motion.select, reduceMotion: reduceMotion)) { people += step }
     }
 }
 

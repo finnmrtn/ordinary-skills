@@ -62,7 +62,7 @@ What follows from it:
 | Press | scale 0.97, opacity 0.72, ease-out 120ms | measured |
 | Backdrop dim | black at 30%, ease-out 200 to 250ms | measured |
 | Screen push with no shared element | outgoing to scale 0.95 and transparent, incoming from 0.95 | described in the study |
-| Stagger step | 40ms per item, whole spread under about 300ms | measured |
+| Stagger step | about 40ms per item in the recordings. `Motion.stagger(index)` uses shrinking gaps (70, 52, 39, 30ms) capped at 280ms in total | step measured, the shrinking shape is this skill's choice |
 | Sheet drag | follows the finger at 0.65 of its travel past rest; dismisses beyond 100pt | measured |
 | Content crossfade inside a morph | old gone by about two thirds of progress, new full by about three quarters | measured |
 | Reduce Motion | no travel or scale; a 120ms opacity change or none | measured |
