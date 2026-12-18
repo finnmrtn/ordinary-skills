@@ -6,8 +6,8 @@ Personal skills for Claude Code. Private.
 |---|---|---|
 | `ordinary-craft` | One process plus topic references for building, polishing and reviewing interfaces across web apps, landing pages, native mobile and desktop. | this repository |
 | `ordinary-mobile-interaction` | Builds, applies or specifies native iOS motion in SwiftUI, reasoned from principles, with compile-checked examples. | this repository |
-| `ordinary-interfaces` | Evidence-graded UI rules with concrete numbers. | copied from `Board-ly/ordinary-interfaces` |
-| `scan`, `a11y`, `review`, `build`, `contrast`, `space`, `rule`, `beyond-screen` | The ordinary-interfaces commands. | copied from `Board-ly/ordinary-interfaces` |
+| `ordinary-interfaces` | Evidence-graded UI rules with concrete numbers. | copied from `finnmrtn/ordinary-interfaces` |
+| `scan`, `a11y`, `review`, `build`, `contrast`, `space`, `rule`, `beyond-screen` | The ordinary-interfaces commands. | copied from `finnmrtn/ordinary-interfaces` |
 
 ## Install
 
