@@ -12,13 +12,13 @@ Personal skills for Claude Code. Private.
 ## Install
 
 ```bash
-npx skills add finnmrtn/skills
+npx skills add finnmrtn/skill
 ```
 
 Or by hand:
 
 ```bash
-gh repo clone finnmrtn/skills /tmp/skills && cp -R /tmp/skills/skills/* ~/.claude/skills/
+gh repo clone finnmrtn/skill /tmp/skill && cp -R /tmp/skill/skills/* ~/.claude/skills/
 ```
 
 ## Two sources
